@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Folder Widget</title>
+    <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbededAppSDK.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        .widget-container {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+            border: 1px solid #00E676;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.2);
+        }
+
+        .widget-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #00E67633;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .widget-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #00E676;
+        }
+
+        .widget-title svg {
+            width: 24px;
+            height: 24px;
+            fill: #00E676;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .folder-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4285F4, #34A853);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.3);
+        }
+
+        .folder-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 133, 244, 0.4);
+        }
+
+        .folder-link svg {
+            width: 18px;
+            height: 18px;
+            fill: #fff;
+        }
+
+        .folder-frame-container {
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #00E67644;
+        }
+
+        .folder-frame {
+            width: 100%;
+            height: 400px;
+            border: none;
+            background: #fff;
+        }
+
+        .no-folder {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .no-folder svg {
+            width: 64px;
+            height: 64px;
+            fill: #444;
+            margin-bottom: 15px;
+        }
+
+        .no-folder p {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #00E676;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #333;
+            border-top-color: #00E676;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .enrollment-badge {
+            background: #00E67622;
+            color: #00E676;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .folder-type-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            background: #4285F422;
+            color: #4285F4;
+        }
+
+        .info-banner {
+            background: #00E67611;
+            border: 1px solid #00E67633;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .info-banner strong {
+            color: #00E676;
+        }
+
+        .instructions {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 20px;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions strong {
+            color: #4285F4;
+        }
+    </style>
+</head>
+<body>
+    <div class="widget-container">
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <p>Loading work folder...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="widget-header">
+                <div class="widget-title">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                    <span>Work Folder</span>
+                    <span id="enrollment-badge" class="enrollment-badge"></span>
+                    <span class="folder-type-badge">Zoho WorkDrive</span>
+                </div>
+                <div class="header-buttons">
+                    <a id="folder-link" class="folder-link" href="#" target="_blank">
+                        <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+                        Open in WorkDrive
+                    </a>
+                </div>
+            </div>
+
+            <div class="folder-frame-container">
+                <iframe id="folder-frame" class="folder-frame" src="" allow="fullscreen"></iframe>
+            </div>
+
+            <div class="info-banner">
+                <strong>Tip:</strong> Click "Open in WorkDrive" to upload, organize, and manage project files.
+            </div>
+        </div>
+
+        <div id="no-folder" class="no-folder" style="display: none;">
+            <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+            <p>No work folder linked to this project yet.</p>
+            <div class="instructions">
+                <p style="margin-bottom: 10px;"><strong>To add a folder:</strong></p>
+                <ol>
+                    <li>Go to <strong>Zoho WorkDrive</strong></li>
+                    <li>Create a folder for this project</li>
+                    <li>Copy the folder URL</li>
+                    <li>Paste it in the <strong>Work_Folder_URL</strong> field</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Zoho Embedded App SDK
+        ZOHO.embeddedApp.on("PageLoad", function(data) {
+            console.log("Widget loaded with data:", data);
+
+            var recordId = data.EntityId;
+            var moduleName = data.Entity;
+
+            if (!recordId) {
+                showNoFolder();
+                return;
+            }
+
+            // Fetch the record to get folder URL
+            ZOHO.CRM.API.getRecord({
+                Entity: moduleName || "Empower_Projects",
+                RecordID: recordId
+            }).then(function(response) {
+                console.log("Record data:", response);
+
+                if (response.data && response.data.length > 0) {
+                    var record = response.data[0];
+                    var folderUrl = record.Work_Folder_URL;
+                    var enrollment = record.Enrollment || record.Name || recordId;
+
+                    document.getElementById('enrollment-badge').textContent = '#' + enrollment;
+
+                    if (folderUrl) {
+                        showFolder(folderUrl);
+                    } else {
+                        showNoFolder();
+                    }
+                } else {
+                    showNoFolder();
+                }
+            }).catch(function(error) {
+                console.error("Error fetching record:", error);
+                showNoFolder();
+            });
+        });
+
+        function showFolder(folderUrl) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('no-folder').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+
+            // Set the direct link
+            document.getElementById('folder-link').href = folderUrl;
+
+            // Zoho WorkDrive embed
+            // URL patterns:
+            // https://workdrive.zoho.com/folder/xxxxx
+            // https://workdrive.zoho.com/home/teams/xxxxx/ws/xxxxx/folders/xxxxx
+
+            var folderId = null;
+
+            // Try to extract folder ID from various URL patterns
+            var patterns = [
+                /folder\/([a-zA-Z0-9]+)/,
+                /folders\/([a-zA-Z0-9]+)/,
+                /ws\/([a-zA-Z0-9]+)/
+            ];
+
+            for (var i = 0; i < patterns.length; i++) {
+                var match = folderUrl.match(patterns[i]);
+                if (match && match[1]) {
+                    folderId = match[1];
+                    break;
+                }
+            }
+
+            if (folderId) {
+                // WorkDrive embed URL
+                var embedUrl = 'https://workdrive.zoho.com/embed/' + folderId + '?toolbar=false&appearance=light';
+                document.getElementById('folder-frame').src = embedUrl;
+            } else {
+                // If we can't extract folder ID, just link to it
+                document.querySelector('.folder-frame-container').innerHTML =
+                    '<div style="padding: 40px; text-align: center; color: #888;">' +
+                    '<p>Unable to embed folder preview.</p>' +
+                    '<p style="font-size: 12px; margin-top: 10px;">Click "Open in WorkDrive" to view the folder.</p>' +
+                    '</div>';
+            }
+        }
+
+        function showNoFolder() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('no-folder').style.display = 'block';
+        }
+
+        // Initialize the SDK
+        ZOHO.embeddedApp.init();
+    </script>
+</body>
+</html>

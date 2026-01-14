@@ -1,0 +1,25 @@
+{
+    "service": "CRM",
+    "crmVersion": "2.0",
+    "name": "Work Folder Widget",
+    "description": "Display Google Drive or Zoho WorkDrive folder linked to the project",
+    "version": "1.0.0",
+    "author": "E3 Energy",
+    "components": {
+        "widgets": [
+            {
+                "name": "Work Folder",
+                "description": "Shows the work folder for this project",
+                "location": "crm.record.detail.relatedlist",
+                "url": "/index.html",
+                "logo": "folder-icon.png",
+                "defaultHeight": 500,
+                "defaultWidth": "100%"
+            }
+        ]
+    },
+    "scope": [
+        "ZohoCRM.modules.ALL",
+        "ZohoCRM.settings.ALL"
+    ]
+}
